@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💍 Match Your Future Husband</title>
+    <style>
+        :root {
+            --primary: #ff4b72;
+            --primary-hover: #e03e62;
+            --bg-gradient: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: var(--text-main);
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d0d0d0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #eee;
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            width: 14%;
+            transition: width 0.3s ease;
+        }
+
+        .result-card {
+            background: #fff5f8;
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .compatibility {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .husband-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .husband-desc {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .error-msg {
+            color: #d32f2f;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="screen active">
+            <h2>💍 Welcome</h2>
+            <p class="subtitle">Log in to discover your future husband match</p>
+            <div class="form-group">
+                <label for="userId">User ID / Email</label>
+                <input type="text" id="userId" placeholder="Enter your User ID">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+                <div id="loginError" class="error-msg">Please enter any User ID and Password to continue.</div>
+            </div>
+            <button class="btn" onclick="handleLogin()">Log In</button>
+        </div>
+
+        <!-- Questionnaire Screen -->
+        <div id="quizScreen" class="screen">
+            <h2>💍 Match Your Future Husband</h2>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+
+            <!-- Step 1 -->
+            <div class="quiz-step active" data-step="1">
+                <label>Step 1: Your name / nickname</label>
+                <input type="text" id="step1Input" placeholder="e.g., Jessica">
+                <button class="btn" onclick="nextStep(1)">Next</button>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="quiz-step" data-step="2" style="display: none;">
+                <label>Step 2: Age</label>
+                <input type="number" id="step2Input" placeholder="e.g., 24">
+                <button class="btn" onclick="nextStep(2)">Next</button>
+                <button class="btn btn-secondary" onclick="prevStep(2)">Back</button>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="quiz-step" data-step="3" style="display: none;">
+                <label>Step 3: Favourite colour</label>
+                <input type="text" id="step3Input" placeholder="e.g., Lavender or Blue">
+                <button class="btn" onclick="nextStep(3)">Next</button>
+                <button class="btn btn-secondary" onclick="prevStep(3)">Back</button>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="quiz-step" data-step="4" style="display: none;">
+                <label>Step 4: Personality</label>
+                <select id="step4Input">
+                    <option value="Introvert">Introvert</option>
+                    <option value="Extrovert">Extrovert</option>
+                    <option value="Ambivert">Ambivert</option>
+                </select>
+                <button class="btn" onclick="nextStep(4)">Next</button>
+                <button class="btn btn-secondary" onclick="prevStep(4)">Back</button>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="quiz-step" data-step="5" style="display: none;">
+                <label>Step 5: Ideal partner type</label>
+                <input type="text" id="step5Input" placeholder="e.g., Caring, Adventurous, Intellectual">
+                <button class="btn" onclick="nextStep(5)">Next</button>
+                <button class="btn btn-secondary" onclick="prevStep(5)">Back</button>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="quiz-step" data-step="6" style="display: none;">
+                <label>Step 6: Favourite hobby</label>
+                <input type="text" id="step6Input" placeholder="e.g., Reading, Hiking, Cooking">
+                <button class="btn" onclick="nextStep(6)">Next</button>
+                <button class="btn btn-secondary" onclick="prevStep(6)">Back</button>
+            </div>
+
+            <!-- Step 7 -->
+            <div class="quiz-step" data-step="7" style="display: none;">
+                <label>Step 7: Relationship preference</label>
+                <input type="text" id="step7Input" placeholder="e.g., Cozy nights in, Traveling the world">
+                <button class="btn" onclick="generateResult()">See Your Match! ✨</button>
+                <button class="btn btn-secondary" onclick="prevStep(7)">Back</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="screen">
+            <h2>Your Future Husband Match</h2>
+            <div class="result-card">
+                <p>Compatibility Score</p>
+                <div id="matchPercentage" class="compatibility">98%</div>
+                <div id="matchName" class="husband-name">Alexander "Alex" Vance</div>
+                <p id="matchDesc" class="husband-desc">A thoughtful architect who loves quiet coffee shops, weekend road trips, and matches your energy perfectly.</p>
+            </div>
+            <button class="btn" onclick="resetApp()">Retake Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        let userData = {};
+
+        function handleLogin() {
+            const userId = document.getElementById('userId').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (!userId || !password) {
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            errorDiv.style.display = 'none';
+            document.getElementById('loginScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+        }
+
+        function updateProgress(step) {
+            const percentage = (step / 7) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function nextStep(currentStep) {
+            const inputVal = document.getElementById(`step${currentStep}Input`).value.trim();
+            if (!inputVal) {
+                alert('Please fill out this field to proceed!');
+                return;
+            }
+            userData[`step${currentStep}`] = inputVal;
+
+            document.querySelector(`[data-step="${currentStep}"]`).style.display = 'none';
+            const nextElem = document.querySelector(`[data-step="${currentStep + 1}"]`);
+            nextElem.style.display = 'block';
+            updateProgress(currentStep + 1);
+        }
+
+        function prevStep(currentStep) {
+            document.querySelector(`[data-step="${currentStep}"]`).style.display = 'none';
+            document.querySelector(`[data-step="${currentStep - 1}"]`).style.display = 'block';
+            updateProgress(currentStep - 1);
+        }
+
+        function generateResult() {
+            const inputVal = document.getElementById('step7Input').value.trim();
+            if (!inputVal) {
+                alert('Please fill out this field to proceed!');
+                return;
+            }
+            userData['step7'] = inputVal;
+
+            // Generate fun dynamic data
+            const husbandNames = [
+                "Julian Thorne", "Mateo Silva", "Dr. Liam Carter", 
+                "Gabriel Hayes", "Caleb Brooks", "Elijah Wright"
+            ];
+            const descriptions = [
+                `A warm-hearted romantic who shares your love for ${userData.step6 || 'hobbies'} and appreciates your unique perspective. He brings balance and genuine affection to everyday life.`,
+                `An ambitious yet gentle soul who matches your ${userData.step4 || 'ambivert'} personality. Expect cozy conversations, shared laughs, and deep emotional support.`,
+                `A creative partner who loves exploring new ideas, matching your favorite colour style with vibrant energy and steadfast commitment to building a happy home.`
+            ];
+
+            const randomName = husbandNames[Math.floor(Math.random() * husbandNames.length)];
+            const randomDesc = descriptions[Math.floor(Math.random() * descriptions.length)];
+            const randomScore = Math.floor(Math.random() * (99 - 88 + 1)) + 88; // 88% to 99%
+
+            document.getElementById('matchName').innerText = randomName;
+            document.getElementById('matchDesc').innerText = randomDesc;
+            document.getElementById('matchPercentage').innerText = `${randomScore}%`;
+
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultScreen').classList.add('active');
+        }
+
+        function resetApp() {
+            userData = {};
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+            document.querySelectorAll('.quiz-step').forEach((step, idx) => {
+                step.style.display = idx === 0 ? 'block' : 'none';
+            });
+            updateProgress(1);
+        }
+    </script>
+</body>
+</html>
